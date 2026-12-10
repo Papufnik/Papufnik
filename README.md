@@ -1,32 +1,33 @@
-# Hi, I'm Mitchell Sweeney
+## Hi, I'm Mitchell Sweeney
 
-I run the finance and operations function for a real small retail business, under Vytis Ltd (Estes Park, CO). I'm not a formally trained software engineer -- my background is finance and operations, plus flying (FAA Commercial Pilot) -- but over the past year I've directed the AI-assisted build-out of a growing set of tools that actually run in that business: reporting pipelines, a valuation engine, inventory agents, a POS migration tool, an invoice scanner.
+I run finance and operations for a small retail and hospitality group in Estes Park, Colorado: the books, the year-end tax package, cash forecasting, inventory and purchasing, and the analysis behind the owners' bigger decisions. My background is finance (CU Boulder) and operations, plus flying (FAA Commercial Pilot).
 
-What's below is a scrubbed, anonymized version of that work. Business name, dollar figures, and file paths are illustrative, not real -- but the logic, the architecture, and the bugs are exactly what shipped to production.
+Over the past year I've directed the AI-assisted build-out of the tools that run that finance function: a daily data pipeline, forecasting and reorder models, reporting, and a POS migration. The repos below are scrubbed, anonymized versions of that work. Names, dollar figures and file paths are illustrative; the logic, the architecture and the bugs are real.
 
-## What I bring is the part that doesn't show up in a diff
+### What I bring is the part that doesn't show up in a diff
 
-I don't write every line. What I do is specify what a script actually needs to be true to be useful, review the AI-assisted implementation against real data, and catch it when the two don't match. Nearly every repo below has a real bug documented in its own commit history or its own README that I found by checking generated code against a real dataset -- not by reading the code and deciding it looked right.
+I don't write every line. I specify what a tool has to get right to be useful, check the AI-assisted implementation against real data, and catch it when the two don't match. Nearly every repo below documents a real bug I found by testing output against a real dataset, not by reading the code and deciding it looked right. I'd rather show a reviewer the mistake and the fix than pretend the first version was perfect.
 
-That discipline is also why I went back and added a pytest suite to three of these repos after the fact. Writing tests against real behavior caught two more bugs in `retail-analytics-agents` that months of manual review hadn't.
+### Start here
 
-## Executive reporting & valuation
+- **[retail-data-warehouse](https://github.com/Papufnik/retail-data-warehouse)**: an orchestrated dimensional warehouse (dbt + Airflow + DuckDB/BigQuery) modeled on a real POS pipeline. Star schema, a Type-2 slowly changing dimension, 41 automated tests, CI on every build.
+- **[expansion-cash-model](https://github.com/Papufnik/expansion-cash-model)**: should a small retailer build out its back room? A 60-month, three-scenario cash model (startup cash, construction loss, peak cash need, payback, NPV) where every output is a formula with built-in checks. Fictional company; structure mirrors a real client model.
+- **[mna-valuation-engine](https://github.com/Papufnik/mna-valuation-engine)**: recast-SDE valuation read from a verified tax filing, plus a buyer-financing model, an earnings-quality workbook and a deal-room teaser, all tied to one scenario.
+- **[financial-correlation-engine](https://github.com/Papufnik/financial-correlation-engine)**: scans monthly business data for real leading indicators, with false-discovery-rate correction and Granger causality checks, proven by recovering a planted signal.
 
-- **[`digital-org-chart-reporting-pipeline`](https://github.com/Papufnik/digital-org-chart-reporting-pipeline)** -- a four-layer reporting system (Analysts -> Senior Managers -> CEO) that turns ~20 single-domain scripts into one weekly memo, with a guardrail that verifies every number an LLM writes against source data before it ships -- and discards the whole narrative if even one number doesn't check out.
-- **[`mna-valuation-engine`](https://github.com/Papufnik/mna-valuation-engine)** -- reads a verified tax filing into a recast-SDE valuation and generates a buyer-facing deal room package, after tracing a stale hardcoded net-income figure back to its source and removing two add-backs that didn't hold up under review.
-- **[`ai-financial-reporting-pipeline`](https://github.com/Papufnik/ai-financial-reporting-pipeline)** -- an earlier, smaller version of the reporting-pipeline idea above; a runnable demo of the same 4-layer architecture on synthetic data.
+### Finance operations & reporting
 
-## Retail operations
+- **[digital-org-chart-reporting-pipeline](https://github.com/Papufnik/digital-org-chart-reporting-pipeline)**: a four-layer reporting system that turns ~20 single-domain scripts into one weekly owner memo, with a guardrail that checks every number an LLM writes against source data and discards the narrative if any number fails.
+- **[wholesale-ap-cash-forecasting](https://github.com/Papufnik/wholesale-ap-cash-forecasting)**: turns a wholesale vendor's per-order payment terms into a weekly cash-need calendar, after fixing a due-date assumption that was wrong about 40% of the time.
 
-- **[`retail-analytics-agents`](https://github.com/Papufnik/retail-analytics-agents)** -- three single-domain agents (margin erosion, stockout prevention, markdown optimization) that read live inventory and sales data. Includes a real bug caught in production (an agent that tracked the highest wholesale price ever paid instead of the most recent) and two more caught later by writing tests for this portfolio.
-- **[`pos-catalog-sync`](https://github.com/Papufnik/pos-catalog-sync)** -- merges physical inventory counts back into a POS system's full item catalog during a from-scratch QuickBooks-to-POS migration.
-- **[`retail-invoice-scanner`](https://github.com/Papufnik/retail-invoice-scanner)** -- a Streamlit app that turns a photo of a vendor packing slip into two ready-to-upload files for a retail POS system. Built for and used in production.
-- **[`wholesale-ap-cash-forecasting`](https://github.com/Papufnik/wholesale-ap-cash-forecasting)** -- turns a wholesale vendor's real per-order payment schedule into a weekly cash-need calendar, after fixing a flawed due-date estimate that had been producing false "overdue" alerts.
+### Retail operations
 
-## A pattern across all of these
+- **[retail-analytics-agents](https://github.com/Papufnik/retail-analytics-agents)**: margin-erosion, stockout and markdown agents on live inventory and sales data, including a production bug (tracking the highest wholesale price ever paid instead of the latest) and two more caught by adding tests.
+- **[retail-invoice-scanner](https://github.com/Papufnik/retail-invoice-scanner)**: photo of a packing slip in, two upload-ready POS import files out. Used in production for wholesale receiving.
+- **[pos-catalog-sync](https://github.com/Papufnik/pos-catalog-sync)**: merges physical count scans back into a ~70-column POS catalog for bulk upload during a QuickBooks-to-Toast migration.
 
-Every repo above documents its own real bugs in its own README or its own code comments, rather than scrubbing that history out. I'd rather show a reviewer the mistake and the fix than pretend the first version was always right.
+*[ai-financial-reporting-pipeline](https://github.com/Papufnik/ai-financial-reporting-pipeline) is the earlier v1 of the reporting pipeline above, kept as a small runnable demo.*
 
-## Background
+### Elsewhere
 
-Business operations & finance for Vytis Ltd (Estes Park, CO) -- FAA Commercial Pilot -- CU Boulder, Finance.
+[LinkedIn](https://www.linkedin.com/in/mitchell-s-32627a15a/) · Estes Park, CO
